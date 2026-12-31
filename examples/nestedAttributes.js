@@ -1,10 +1,10 @@
 'use strict';
 
-const dynogels = require('../index');
 const util = require('util');
 const _ = require('lodash');
 const async = require('async');
 const Joi = require('joi');
+const dynogels = require('../index');
 
 const credentials = `${process.env.HOME}/.ec2/credentials.json`;
 dynogels.setClient(credentials);

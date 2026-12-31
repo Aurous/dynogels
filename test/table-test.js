@@ -1,16 +1,16 @@
 'use strict';
 
-const helper = require('./test-helper');
 const _ = require('lodash');
 const Joi = require('joi');
-const Table = require('../lib/table');
-const Schema = require('../lib/schema');
-const Query = require('../lib//query');
-const Scan = require('../lib//scan');
-const Item = require('../lib/item');
-const realSerializer = require('../lib/serializer');
 const chai = require('chai');
 const sinon = require('sinon');
+const helper = require('./test-helper');
+const Table = require('../lib/table');
+const Schema = require('../lib/schema');
+const Query = require('../lib/query');
+const Scan = require('../lib/scan');
+const Item = require('../lib/item');
+const realSerializer = require('../lib/serializer');
 
 const expect = chai.expect;
 
@@ -298,7 +298,7 @@ describe('table', () => {
       table = new Table('accounts', s, realSerializer, docClient, logger);
 
       const numberSet = sinon.match((value) => {
-        const s = docClient.createSet([1, 2, 3]);
+        const s = new Set([1, 2, 3]);
 
         value.type.should.eql('Number');
         value.values.should.eql(s.values);
@@ -432,7 +432,6 @@ describe('table', () => {
         done();
       });
     });
-
 
     it('should create item without createdAt param', (done) => {
       const config = {
@@ -1504,7 +1503,6 @@ describe('table', () => {
       table.tableName().should.eql(`accounts_${dateString}`);
     });
   });
-
 
   describe('#dynamoCreateTableParams', () => {
     it('should make table arguments with hash key', () => {

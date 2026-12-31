@@ -9,6 +9,30 @@
 Dynogels is a [DynamoDB][5] data mapper for [node.js][1]. This project has been forked from
 [Vogels](https://github.com/ryanfitz/vogels) and republished to npm under a different name.
 
+## About this fork
+This is [Ryan Hill](https://github.com/Aurous)'s fork of [stoevno1/dynogels](https://github.com/stoevno1/dynogels), which
+moved dynogels to the AWS SDK for JavaScript v3. It updates the dependencies and simplifies how modules share the client:
+
+* **Newer dependencies:** AWS SDK v3 clients from 3.306 to 3.620+, Joi 14 to 17 (now a regular dependency, not a peer
+  dependency), ESLint 4 to 8, Mocha 5 to 11, plus npm `overrides` for outdated transitive packages.
+* **One shared client:** upstream wraps each module in a factory that takes credentials, and builds the whole API inside
+  `setClient`. Here the modules are plain `require`s, `define` works before `setClient`, and calling `setClient`
+  repoints models that already exist.
+* **Joi 17 support:** schema parsing, validation, `types.uuid()` and `types.timeUUID()` use the Joi 17 API.
+* **Working set types:** `stringSet`, `numberSet` and `binarySet` use native `Set`s, because SDK v3 has no `createSet`.
+* **Reads, updates and conditions fixed:** item requests use the SDK's document commands throughout. Upstream marshalled
+  some values twice, so `Model.get` always failed and `overwrite: false` did not protect existing items, while
+  `Model.update` returned raw attributes such as `{ S: 'x' }`.
+
+**Test status:** the integration tests pass against DynamoDB Local, except two that compare timestamps which can tie on a
+fast local database. 66 of the 280 unit tests still fail, mostly because they mock the SDK v2 client.
+
+This fork is not published to npm; `npm install dynogels` installs the original package.
+
+**Credits:** Vogels was written by [Ryan Fitzgerald](https://github.com/ryanfitz) (not this fork's author),
+dynogels is maintained by [Clarkie](https://github.com/clarkie/dynogels), and the SDK v3 migration is by
+[Stoyan](https://github.com/stoevno1/dynogels). The original MIT [license](LICENSE) is unchanged.
+
 ## Features
 * Simplified data modeling and mapping to DynamoDB types
 * Advanced chainable apis for [query](#query) and [scan](#scan) operations

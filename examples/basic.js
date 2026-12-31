@@ -17,7 +17,7 @@ const Account = dynogels.define('Foobar', {
     name: Joi.string(),
     age: Joi.number(),
     scores: dynogels.types.numberSet(),
-    created: Joi.date().default(Date.now, 'now'),
+    created: Joi.date().default(Date.now),
     list: Joi.array(),
     settings: {
       nickname: Joi.string(),
@@ -40,7 +40,7 @@ const printScanResults = (err, data) => {
   if (err) {
     console.log('got scan error', err);
   } else if (data.Items) {
-    const items = _.map(data.Items, d => d.get());
+    const items = _.map(data.Items, (d) => d.get());
     console.log('scan finished, got ', util.inspect(items, { showHidden: false, depth: null }));
   } else {
     console.log('scan returned empty result set');

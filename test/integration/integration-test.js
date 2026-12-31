@@ -1,12 +1,12 @@
 'use strict';
 
-const dynogels = require('../../index');
 const chai = require('chai');
 const async = require('async');
 const _ = require('lodash');
-const helper = require('../test-helper');
 const uuid = require('uuid');
 const Joi = require('joi');
+const helper = require('../test-helper');
+const dynogels = require('../../index');
 
 const expect = chai.expect;
 
@@ -18,7 +18,7 @@ let Movie;
 let DynamicKeyModel;
 const internals = {};
 
-internals.userId = n => `userid-${n}`;
+internals.userId = (n) => `userid-${n}`;
 
 internals.loadSeedData = (callback) => {
   callback = callback || _.noop;
@@ -76,12 +76,12 @@ describe('Dynogels Integration Tests', function () {
   this.timeout(0);
 
   before((done) => {
-    dynogels.dynamoDriver(helper.realDynamoDB());
+    dynogels.setClient(helper.localConfig);
 
     User = dynogels.define('dynogels-int-test-user', {
       hashKey: 'id',
       schema: {
-        id: Joi.string().default(() => uuid.v4(), 'uuid'),
+        id: Joi.string().default(() => uuid.v4()),
         email: Joi.string().required(),
         name: Joi.string().allow(''),
         age: Joi.number().min(10),
@@ -107,7 +107,7 @@ describe('Dynogels Integration Tests', function () {
         content: Joi.string(),
         num: Joi.number(),
         tag: Joi.string(),
-        PublishedDateTime: Joi.date().default(Date.now, 'now')
+        PublishedDateTime: Joi.date().default(Date.now)
       },
       indexes: [
         { hashKey: 'UserId', rangeKey: 'PublishedDateTime', type: 'local', name: 'PublishedDateTimeIndex' }
@@ -215,7 +215,7 @@ describe('Dynogels Integration Tests', function () {
         const item2 = _.merge(item, { id: acc.get('id') });
         User.create(item2, params, (error, acc) => {
           expect(error).to.exist;
-          expect(error.code).to.eql('ConditionalCheckFailedException');
+          expect(error.name).to.eql('ConditionalCheckFailedException');
           expect(acc).to.not.exist;
 
           return done();
@@ -236,7 +236,7 @@ describe('Dynogels Integration Tests', function () {
         const item2 = _.merge(item, { id: acc.get('id') });
         User.create(item2, opts, (error, acc) => {
           expect(error).to.exist;
-          expect(error.code).to.eql('ConditionalCheckFailedException');
+          expect(error.name).to.eql('ConditionalCheckFailedException');
           expect(acc).to.not.exist;
 
           return done();
@@ -254,7 +254,7 @@ describe('Dynogels Integration Tests', function () {
         const item2 = _.merge(item, { id: acc.get('id') });
         User.create(item2, { overwrite: false }, (error, acc) => {
           expect(error).to.exist;
-          expect(error.code).to.eql('ConditionalCheckFailedException');
+          expect(error.name).to.eql('ConditionalCheckFailedException');
           expect(acc).to.not.exist;
 
           return done();
@@ -762,7 +762,6 @@ describe('Dynogels Integration Tests', function () {
     });
   });
 
-
   describe('#scan', () => {
     it('should return all users', (done) => {
       User.scan().loadAll().exec((err, data) => {
@@ -1038,7 +1037,6 @@ describe('Dynogels Integration Tests', function () {
     });
   });
 
-
   describe('timestamps', () => {
     let Model;
     let ModelCustomTimestamps;
@@ -1061,7 +1059,6 @@ describe('Dynogels Integration Tests', function () {
           id: Joi.string()
         }
       });
-
 
       return dynogels.createTables(done);
     });
@@ -1162,7 +1159,7 @@ describe('Dynogels Integration Tests', function () {
 
       User.destroy({ id: 'dontexist' }, params, (err, acc) => {
         expect(err).to.exist;
-        expect(err.code).to.eql('ConditionalCheckFailedException');
+        expect(err.name).to.eql('ConditionalCheckFailedException');
         expect(acc).to.not.exist;
 
         return done();
@@ -1174,14 +1171,13 @@ describe('Dynogels Integration Tests', function () {
 
       User.destroy({ id: 'dontexist' }, opts, (err, acc) => {
         expect(err).to.exist;
-        expect(err.code).to.eql('ConditionalCheckFailedException');
+        expect(err.name).to.eql('ConditionalCheckFailedException');
         expect(acc).to.not.exist;
 
         return done();
       });
     });
   });
-
 
   describe('model methods', () => {
     it('#save with passed in attributes', (done) => {
@@ -1246,7 +1242,6 @@ describe('Dynogels Integration Tests', function () {
         return done();
       });
     });
-
 
     it('#destroy with callback', (done) => {
       Tweet.create({ UserId: 'tester-2', content: 'update test tweet' }, (err, tweet) => {
