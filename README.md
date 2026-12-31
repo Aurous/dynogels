@@ -20,18 +20,16 @@ moved dynogels to the AWS SDK for JavaScript v3. It updates the dependencies and
   repoints models that already exist.
 * **Joi 17 support:** schema parsing, validation, `types.uuid()` and `types.timeUUID()` use the Joi 17 API.
 * **Working set types:** `stringSet`, `numberSet` and `binarySet` use native `Set`s, because SDK v3 has no `createSet`.
+* **Reads, updates and conditions fixed:** item requests use the SDK's document commands throughout. Upstream marshalled
+  some values twice, so `Model.get` always failed and `overwrite: false` did not protect existing items, while
+  `Model.update` returned raw attributes such as `{ S: 'x' }`.
 
-**Known issues, inherited from the SDK v3 migration.** Creating items, queries, scans, batch gets and table operations
-work against DynamoDB Local. These do not yet:
-
-* `Model.get` fails with a `ValidationException`, because its key is marshalled twice.
-* `Model.update`, and `Model.destroy` with `ReturnValues`, write correctly but return raw attributes such as `{ S: 'x' }`.
-* Condition values passed to `Model.create` are marshalled twice, so conditions such as `overwrite: false` are not enforced.
-* Many unit tests still mock the SDK v2 client and fail.
+**Test status:** the integration tests pass against DynamoDB Local, except two that compare timestamps which can tie on a
+fast local database. 66 of the 280 unit tests still fail, mostly because they mock the SDK v2 client.
 
 This fork is not published to npm; `npm install dynogels` installs the original package.
 
-**Credits:** Vogels was written by [Ryan Fitzgerald](https://github.com/ryanfitz) (no relation to this fork's author),
+**Credits:** Vogels was written by [Ryan Fitzgerald](https://github.com/ryanfitz) (not this fork's author),
 dynogels is maintained by [Clarkie](https://github.com/clarkie/dynogels), and the SDK v3 migration is by
 [Stoyan](https://github.com/stoevno1/dynogels). The original MIT [license](LICENSE) is unchanged.
 
