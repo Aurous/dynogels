@@ -1,18 +1,15 @@
 'use strict';
 
-const serializer = require('../lib/serializer');
 const chai = require('chai');
-const Schema = require('../lib/schema');
-const helper = require('./test-helper');
 const Joi = require('joi');
+const serializer = require('../lib/serializer');
+const Schema = require('../lib/schema');
 
 const expect = chai.expect;
 
 chai.should();
 
 describe('Serializer', () => {
-  const docClient = helper.mockDocClient();
-
   describe('#buildKeys', () => {
     it('should handle string hash key', () => {
       const config = {
@@ -243,7 +240,6 @@ describe('Serializer', () => {
       item.should.eql({ age: 0 });
     });
 
-
     it('should serialize boolean attribute', () => {
       const config = {
         hashKey: 'agree',
@@ -295,7 +291,7 @@ describe('Serializer', () => {
 
       const item = serializer.serializeItem(s, { names: ['Tim', 'Steve', 'Bob'] });
 
-      const stringSet = docClient.createSet(['Tim', 'Steve', 'Bob']);
+      const stringSet = new Set(['Tim', 'Steve', 'Bob']);
 
       item.names.type.should.eql('String');
       item.names.values.should.eql(stringSet.values);
@@ -314,7 +310,7 @@ describe('Serializer', () => {
 
       const item = serializer.serializeItem(s, { names: 'Tim' });
 
-      const stringSet = docClient.createSet(['Tim']);
+      const stringSet = new Set(['Tim']);
       item.names.type.should.eql('String');
       item.names.values.should.eql(stringSet.values);
     });
@@ -332,7 +328,7 @@ describe('Serializer', () => {
 
       const item = serializer.serializeItem(s, { scores: [2, 4, 6, 8] });
 
-      const numberSet = docClient.createSet([2, 4, 6, 8]);
+      const numberSet = new Set([2, 4, 6, 8]);
       item.scores.type.should.eql('Number');
       item.scores.values.should.eql(numberSet.values);
     });
@@ -350,7 +346,7 @@ describe('Serializer', () => {
 
       const item = serializer.serializeItem(s, { scores: 2 });
 
-      const numberSet = docClient.createSet([2]);
+      const numberSet = new Set([2]);
       item.scores.type.should.eql('Number');
       item.scores.values.should.eql(numberSet.values);
     });
@@ -368,7 +364,7 @@ describe('Serializer', () => {
 
       const item = serializer.serializeItem(s, { data: ['hello', 'world'] });
 
-      const binarySet = docClient.createSet([Buffer.from('hello'), Buffer.from('world')]);
+      const binarySet = new Set([Buffer.from('hello'), Buffer.from('world')]);
       item.data.type.should.eql('Binary');
       item.data.values.should.eql(binarySet.values);
     });
@@ -386,7 +382,7 @@ describe('Serializer', () => {
 
       const item = serializer.serializeItem(s, { data: 'hello' });
 
-      const binarySet = docClient.createSet([Buffer.from('hello')]);
+      const binarySet = new Set([Buffer.from('hello')]);
       item.data.type.should.eql('Binary');
       item.data.values.should.eql(binarySet.values);
     });
@@ -495,12 +491,11 @@ describe('Serializer', () => {
       item.data.first.should.eql('Test');
       item.data.flag.should.eql(true);
 
-      const stringSet = docClient.createSet(['a', 'b', 'c']);
+      const stringSet = new Set(['a', 'b', 'c']);
 
       item.data.nicks.type.should.eql('String');
       item.data.nicks.values.should.eql(stringSet.values);
     });
-
 
     it('should return empty when serializing null value', () => {
       const config = {
@@ -529,7 +524,7 @@ describe('Serializer', () => {
     });
 
     it('should return values in StringSet', () => {
-      const itemResp = { names: docClient.createSet(['a', 'b', 'c']) };
+      const itemResp = { names: new Set(['a', 'b', 'c']) };
 
       const item = serializer.deserializeItem(itemResp);
 
@@ -537,7 +532,7 @@ describe('Serializer', () => {
     });
 
     it('should return values in NumberSet', () => {
-      const itemResp = { scores: docClient.createSet([1, 2, 3]) };
+      const itemResp = { scores: new Set([1, 2, 3]) };
 
       const item = serializer.deserializeItem(itemResp);
 
@@ -553,17 +548,17 @@ describe('Serializer', () => {
     it('should return nested values', () => {
       const itemResp = {
         name: 'foo bar',
-        scores: docClient.createSet([1, 2, 3]),
+        scores: new Set([1, 2, 3]),
         things: [{
           title: 'item 1',
-          letters: docClient.createSet(['a', 'b', 'c'])
+          letters: new Set(['a', 'b', 'c'])
         }, {
           title: 'item 2',
-          letters: docClient.createSet(['x', 'y', 'z'])
+          letters: new Set(['x', 'y', 'z'])
         }],
         info: {
           name: 'baz',
-          ages: docClient.createSet([20, 21, 22])
+          ages: new Set([20, 21, 22])
         }
       };
 
@@ -639,7 +634,7 @@ describe('Serializer', () => {
       item.name.should.eql({ Action: 'PUT', Value: 'Tim Test' });
       item.age.should.eql({ Action: 'PUT', Value: 25 });
 
-      const numberSet = docClient.createSet([94, 92, 100]);
+      const numberSet = new Set([94, 92, 100]);
       item.scores.Action.should.eql('PUT');
       item.scores.Value.type.should.eql('Number');
       item.scores.Value.values.should.eql(numberSet.values);
@@ -716,7 +711,7 @@ describe('Serializer', () => {
 
       item.age.should.eql({ Action: 'ADD', Value: 1 });
 
-      const stringSet = docClient.createSet(['foo', 'bar']);
+      const stringSet = new Set(['foo', 'bar']);
       item.names.Action.should.eql('ADD');
       item.names.Value.type.should.eql('String');
       item.names.Value.values.should.eql(stringSet.values);
@@ -737,12 +732,12 @@ describe('Serializer', () => {
       const update = { email: 'test@test.com', ages: { $del: [2, 3] }, names: { $del: ['foo', 'bar'] } };
       const item = serializer.serializeItemForUpdate(s, 'PUT', update);
 
-      const stringSet = docClient.createSet(['foo', 'bar']);
+      const stringSet = new Set(['foo', 'bar']);
       item.names.Action.should.eql('DELETE');
       item.names.Value.type.should.eql('String');
       item.names.Value.values.should.eql(stringSet.values);
 
-      const numberSet = docClient.createSet([2, 3]);
+      const numberSet = new Set([2, 3]);
       item.ages.Action.should.eql('DELETE');
       item.ages.Value.type.should.eql('Number');
       item.ages.Value.values.should.eql(numberSet.values);

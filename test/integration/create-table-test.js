@@ -1,10 +1,10 @@
 'use strict';
 
-const dynogels = require('../../index');
 const chai = require('chai');
 const _ = require('lodash');
-const helper = require('../test-helper');
 const Joi = require('joi');
+const helper = require('../test-helper');
+const dynogels = require('../../index');
 
 const expect = chai.expect;
 
@@ -14,7 +14,7 @@ describe('Create Tables Integration Tests', function () {
   this.timeout(0);
 
   before(() => {
-    dynogels.dynamoDriver(helper.realDynamoDB());
+    dynogels.setClient(helper.localConfig);
   });
 
   afterEach(() => {
@@ -364,7 +364,7 @@ describe('Update Tables Integration Tests', function () {
   let tableName;
 
   before((done) => {
-    dynogels.dynamoDriver(helper.realDynamoDB());
+    dynogels.setClient(helper.localConfig);
 
     tableName = helper.randomName('dynogels-updateTable-Tweets');
 
@@ -376,7 +376,7 @@ describe('Update Tables Integration Tests', function () {
         UserId: Joi.string(),
         TweetID: dynogels.types.uuid(),
         content: Joi.string(),
-        PublishedDateTime: Joi.date().default(Date.now, 'now')
+        PublishedDateTime: Joi.date().default(Date.now)
       }
     });
 
@@ -396,7 +396,7 @@ describe('Update Tables Integration Tests', function () {
         UserId: Joi.string(),
         TweetID: dynogels.types.uuid(),
         content: Joi.string(),
-        PublishedDateTime: Joi.date().default(Date.now, 'now')
+        PublishedDateTime: Joi.date().default(Date.now)
       },
       indexes: [
         { hashKey: 'UserId', rangeKey: 'PublishedDateTime', type: 'global', name: 'PublishedDateTimeIndex' }

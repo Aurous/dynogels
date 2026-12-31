@@ -5,8 +5,8 @@ const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
 const { DynamoDBDocumentClient } = require('@aws-sdk/lib-dynamodb');
 
 const opts = { endpoint: 'http://dynamodb-local:8000', apiVersion: '2012-08-10' };
-const Table = require('../lib/table')(opts);
 const _ = require('lodash');
+const Table = require('../lib/table');
 
 exports.mockDynamoDB = () => {
   const client = new DynamoDBClient(opts);
@@ -33,10 +33,14 @@ exports.mockDynamoDB = () => {
   return DocClient;
 };
 
-exports.realDynamoDB = () => {
-  const opts = { endpoint: 'http://localhost:8000', apiVersion: '2012-08-10', region: 'eu-west-1' };
-  return new DynamoDBClient(opts);
+// DynamoDB Local listening on its default port
+exports.localConfig = {
+  endpoint: 'http://localhost:8000',
+  region: 'eu-west-1',
+  credentials: { accessKeyId: 'AKID', secretAccessKey: 'SECRET' }
 };
+
+exports.realDynamoDB = () => new DynamoDBClient(exports.localConfig);
 
 exports.mockDocClient = () => {
   const DocClient = exports.mockDynamoDB();
@@ -94,7 +98,7 @@ exports.fakeUUID = () => {
   return uuid;
 };
 
-exports.randomName = prefix => `${prefix}_${Date.now()}.${_.random(1000)}`;
+exports.randomName = (prefix) => `${prefix}_${Date.now()}.${_.random(1000)}`;
 
 exports.testLogger = () => ({
   info: () => null,

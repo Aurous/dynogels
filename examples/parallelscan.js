@@ -1,9 +1,9 @@
 'use strict';
 
-const dynogels = require('../index');
 const _ = require('lodash');
 const Joi = require('joi');
 const async = require('async');
+const dynogels = require('../index');
 
 const credentials = `${process.env.HOME}/.ec2/credentials.json`;
 dynogels.setClient(credentials);
@@ -66,4 +66,3 @@ async.series([
 
   runParallelScan();
 });
-
